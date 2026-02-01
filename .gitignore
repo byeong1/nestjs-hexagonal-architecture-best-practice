@@ -43,3 +43,6 @@ temp/
 env/.env.development
 env/.env.production
 env/.env.local
+
+# Claude Code
+.claude/
