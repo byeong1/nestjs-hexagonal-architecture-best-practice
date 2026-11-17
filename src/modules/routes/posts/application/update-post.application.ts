@@ -1,35 +1,26 @@
-import { Injectable, Inject } from "@nestjs/common";
-
-/* Abstracts */
-import { BaseUpdateApplication } from "#common/base/application/base-update.application";
-
 /* Inbound Port */
 import {
+    UpdatePostCommand,
     UpdatePostInboundPort,
-    UpdatePostInput,
 } from "../port/inbound/update-post.inbound-port";
+import { PostResult } from "../port/inbound/post.result";
 
 /* Outbound Port */
-import { UpdatePostOutboundPort } from "../port/outbound/update-post.outbound-port";
+import { PostRepositoryPort } from "../port/outbound/post.repository.port";
 
 /* Domain */
-import { Post } from "../domain/post.model";
+import { PostNotFoundError } from "../domain/post.errors";
 
-/* Constants */
-import {
-    UPDATE_POST_OUTBOUND_PORT,
-    POST_RESPONSE_CODE_PREFIX,
-} from "../constants/post.constant";
+/* Mapper */
+import { PostResultMapper } from "./post-result.mapper";
 
-@Injectable()
-export class UpdatePostApplication
-    extends BaseUpdateApplication<Post, UpdatePostInput>
-    implements UpdatePostInboundPort
-{
-    constructor(
-        @Inject(UPDATE_POST_OUTBOUND_PORT)
-        outboundPort: UpdatePostOutboundPort,
-    ) {
-        super(outboundPort, POST_RESPONSE_CODE_PREFIX);
+export class UpdatePostApplication implements UpdatePostInboundPort {
+    constructor(private readonly postRepository: PostRepositoryPort) {}
+
+    async update({ id, ...changes }: UpdatePostCommand): Promise<PostResult> {
+        const post = await this.postRepository.findById(id);
+        if (!post) throw new PostNotFoundError(id);
+        post.update(changes);
+        return PostResultMapper.toResult(await this.postRepository.save(post));
     }
 }

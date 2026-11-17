@@ -6,9 +6,9 @@ import {
 } from "typeorm";
 
 /**
- * 기본 엔티티 (id + timestamps)
+ * TypeORM 공통 컬럼 (id + timestamps). outbound adapter 전용
  */
-export abstract class BaseEntity {
+export abstract class BaseOrmEntity {
     @PrimaryGeneratedColumn()
     id: number;
 

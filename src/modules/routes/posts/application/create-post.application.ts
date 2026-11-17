@@ -1,35 +1,25 @@
-import { Injectable, Inject } from "@nestjs/common";
-
-/* Abstracts */
-import { BaseCreateApplication } from "#common/base/application/base-create.application";
-
 /* Inbound Port */
-import { CreatePostInboundPort } from "../port/inbound/create-post.inbound-port";
+import {
+    CreatePostCommand,
+    CreatePostInboundPort,
+} from "../port/inbound/create-post.inbound-port";
+import { PostResult } from "../port/inbound/post.result";
 
 /* Outbound Port */
-import { CreatePostOutboundPort } from "../port/outbound/create-post.outbound-port";
+import { PostRepositoryPort } from "../port/outbound/post.repository.port";
 
 /* Domain */
-import { Post } from "../domain/post.model";
+import { Post } from "../domain/post";
 
-/* DTO */
-import { CreatePostDto } from "../adapter/inbound/dto/create-post.dto";
+/* Mapper */
+import { PostResultMapper } from "./post-result.mapper";
 
-/* Constants */
-import {
-    CREATE_POST_OUTBOUND_PORT,
-    POST_RESPONSE_CODE_PREFIX,
-} from "../constants/post.constant";
+export class CreatePostApplication implements CreatePostInboundPort {
+    constructor(private readonly postRepository: PostRepositoryPort) {}
 
-@Injectable()
-export class CreatePostApplication
-    extends BaseCreateApplication<Post, CreatePostDto>
-    implements CreatePostInboundPort
-{
-    constructor(
-        @Inject(CREATE_POST_OUTBOUND_PORT)
-        outboundPort: CreatePostOutboundPort,
-    ) {
-        super(outboundPort, POST_RESPONSE_CODE_PREFIX);
+    async create(command: CreatePostCommand): Promise<PostResult> {
+        return PostResultMapper.toResult(
+            await this.postRepository.save(Post.create(command)),
+        );
     }
 }

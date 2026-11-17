@@ -3,6 +3,7 @@ import * as fs from "fs";
 import * as fsPromises from "fs/promises";
 import * as path from "path";
 import { v4 as uuidv4 } from "uuid";
+import { LOG_LEVEL_PRIORITY } from "./logger.constants";
 
 export type LogLevel = "error" | "warn" | "info" | "debug";
 
@@ -28,13 +29,6 @@ export interface FileLoggerOptions {
     maxRetentionDays?: number; // 보관 일수 (기본: 14일)
     logLevel?: LogLevel; // 최소 로그 레벨
 }
-
-const LOG_LEVEL_PRIORITY: Record<LogLevel, number> = {
-    error: 0,
-    warn: 1,
-    info: 2,
-    debug: 3,
-};
 
 /**
  * FileLoggerService - 파일 기반 로깅 서비스

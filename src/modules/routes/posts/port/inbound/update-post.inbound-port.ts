@@ -1,13 +1,15 @@
-/* Abstracts */
-import { BaseUpdateInboundPort } from "#common/base/port/base-inbound.port";
+/* Result */
+import { PostResult } from "./post.result";
 
-/* Domain */
-import { Post } from "../../domain/post.model";
+export interface UpdatePostCommand {
+    id: number;
+    title?: string;
+    content?: string;
+    author?: string;
+    isPublished?: boolean;
+}
 
-/* DTO */
-import { UpdatePostDto } from "../../adapter/inbound/dto/update-post.dto";
-
-export type UpdatePostInput = { id: number } & UpdatePostDto;
-
-export interface UpdatePostInboundPort
-    extends BaseUpdateInboundPort<Post, UpdatePostInput> {}
+export interface UpdatePostInboundPort {
+    /** 없거나 삭제됐으면 PostNotFoundError */
+    update(command: UpdatePostCommand): Promise<PostResult>;
+}

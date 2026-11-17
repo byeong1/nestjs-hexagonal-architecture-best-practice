@@ -13,6 +13,8 @@ import {
     FileLoggerService,
     LogEntry,
 } from "#common/logger/file-logger.service";
+import { DomainError } from "#common/domain/domain.error";
+import { DOMAIN_ERROR_STATUS } from "#common/exceptions/constants/exception.constants";
 
 @Catch()
 @Injectable()
@@ -40,6 +42,15 @@ export class HttpExceptionFilter implements ExceptionFilter {
         if (exception instanceof BaseException) {
             status = exception.getStatus();
             errorResponse = exception.getResponse() as IExceptionResponse;
+        } else if (exception instanceof DomainError) {
+            status = DOMAIN_ERROR_STATUS[exception.kind];
+            errorResponse = {
+                success: false,
+                statusCode: status,
+                errorCode: exception.code,
+                message: exception.message,
+                timestamp: new Date().toISOString(),
+            };
         } else if (exception instanceof HttpException) {
             status = exception.getStatus();
             const exceptionResponse = exception.getResponse();

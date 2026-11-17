@@ -1,11 +1,13 @@
-/* Abstracts */
-import { BaseCreateInboundPort } from "#common/base/port/base-inbound.port";
+/* Result */
+import { PostResult } from "./post.result";
 
-/* Domain */
-import { Post } from "../../domain/post.model";
+export interface CreatePostCommand {
+    title: string;
+    content: string;
+    author?: string;
+    isPublished?: boolean;
+}
 
-/* DTO */
-import { CreatePostDto } from "../../adapter/inbound/dto/create-post.dto";
-
-export interface CreatePostInboundPort
-    extends BaseCreateInboundPort<Post, CreatePostDto> {}
+export interface CreatePostInboundPort {
+    create(command: CreatePostCommand): Promise<PostResult>;
+}

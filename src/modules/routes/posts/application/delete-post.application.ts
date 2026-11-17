@@ -1,32 +1,23 @@
-import { Injectable, Inject } from "@nestjs/common";
-
-/* Abstracts */
-import { BaseDeleteApplication } from "#common/base/application/base-delete.application";
-
 /* Inbound Port */
 import { DeletePostInboundPort } from "../port/inbound/delete-post.inbound-port";
+import { PostResult } from "../port/inbound/post.result";
 
 /* Outbound Port */
-import { DeletePostOutboundPort } from "../port/outbound/delete-post.outbound-port";
+import { PostRepositoryPort } from "../port/outbound/post.repository.port";
 
 /* Domain */
-import { Post } from "../domain/post.model";
+import { PostNotFoundError } from "../domain/post.errors";
 
-/* Constants */
-import {
-    DELETE_POST_OUTBOUND_PORT,
-    POST_RESPONSE_CODE_PREFIX,
-} from "../constants/post.constant";
+/* Mapper */
+import { PostResultMapper } from "./post-result.mapper";
 
-@Injectable()
-export class DeletePostApplication
-    extends BaseDeleteApplication<Post>
-    implements DeletePostInboundPort
-{
-    constructor(
-        @Inject(DELETE_POST_OUTBOUND_PORT)
-        outboundPort: DeletePostOutboundPort,
-    ) {
-        super(outboundPort, POST_RESPONSE_CODE_PREFIX);
+export class DeletePostApplication implements DeletePostInboundPort {
+    constructor(private readonly postRepository: PostRepositoryPort) {}
+
+    async delete(id: number): Promise<PostResult> {
+        const post = await this.postRepository.findById(id);
+        if (!post) throw new PostNotFoundError(id);
+        await this.postRepository.softDelete(id);
+        return PostResultMapper.toResult(post);
     }
 }
