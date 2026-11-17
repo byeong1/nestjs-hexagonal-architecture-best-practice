@@ -1,4 +1,3 @@
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
     IsString,
     IsNotEmpty,
@@ -8,24 +7,24 @@ import {
 } from "class-validator";
 
 export class CreatePostDto {
-    @ApiProperty({ description: "게시글 제목", maxLength: 200 })
+    /** 게시글 제목 */
     @IsString()
     @IsNotEmpty()
     @MaxLength(200)
     title: string;
 
-    @ApiProperty({ description: "게시글 내용" })
+    /** 게시글 내용 */
     @IsString()
     @IsNotEmpty()
     content: string;
 
-    @ApiPropertyOptional({ description: "작성자", maxLength: 100 })
+    /** 작성자 */
     @IsString()
     @IsOptional()
     @MaxLength(100)
     author?: string;
 
-    @ApiPropertyOptional({ description: "게시 여부", default: true })
+    /** 게시 여부 */
     @IsBoolean()
     @IsOptional()
     isPublished?: boolean;

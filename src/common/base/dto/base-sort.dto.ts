@@ -1,4 +1,3 @@
-import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsString } from "class-validator";
 
 /**
@@ -6,9 +5,7 @@ import { IsOptional, IsString } from "class-validator";
  * @example sort=createdAt-desc,title-asc
  */
 export abstract class BaseSortDto {
-    @ApiPropertyOptional({
-        description: "정렬 (예: createdAt-desc, title-asc)",
-    })
+    /** 정렬 (예: createdAt-desc, title-asc) */
     @IsOptional()
     @IsString()
     sort?: string;

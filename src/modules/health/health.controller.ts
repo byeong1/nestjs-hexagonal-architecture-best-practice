@@ -1,5 +1,4 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import {
   HealthCheck,
   HealthCheckService,
@@ -8,7 +7,6 @@ import {
   DiskHealthIndicator,
 } from '@nestjs/terminus';
 
-@ApiTags('Health')
 @Controller('health')
 export class HealthController {
   constructor(
@@ -18,9 +16,9 @@ export class HealthController {
     private disk: DiskHealthIndicator,
   ) {}
 
+  /** Health check endpoint */
   @Get()
   @HealthCheck()
-  @ApiOperation({ summary: 'Health check endpoint' })
   check() {
     return this.health.check([
       () => this.db.pingCheck('database'),
@@ -33,16 +31,16 @@ export class HealthController {
     ]);
   }
 
+  /** Liveness probe */
   @Get('liveness')
   @HealthCheck()
-  @ApiOperation({ summary: 'Liveness probe' })
   liveness() {
     return this.health.check([]);
   }
 
+  /** Readiness probe */
   @Get('readiness')
   @HealthCheck()
-  @ApiOperation({ summary: 'Readiness probe' })
   readiness() {
     return this.health.check([() => this.db.pingCheck('database')]);
   }

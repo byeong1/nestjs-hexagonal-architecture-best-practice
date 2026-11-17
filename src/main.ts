@@ -6,7 +6,6 @@ import { AppModule } from "#modules/app.module";
 
 /* Configs */
 import { validationPipeConfig } from "#modules/config/validation/validation.config";
-import { setupSwagger } from "#modules/config/swagger/swagger.config";
 import { corsConfig } from "#modules/config/cors/cors.config";
 
 /* Common */
@@ -35,14 +34,10 @@ async function bootstrap() {
     /* CORS 설정 */
     app.enableCors(corsConfig);
 
-    /* Swagger 설정 */
-    setupSwagger(app);
-
     const port = process.env.PORT || 3000;
     await app.listen(port);
 
     logger.log(`Application is running on: http://localhost:${port}`);
-    logger.log(`Swagger docs: http://localhost:${port}/api-docs`);
     logger.log(`Health check: http://localhost:${port}/health`);
 
     if (process.env.OTEL_ENABLED === "true") {
